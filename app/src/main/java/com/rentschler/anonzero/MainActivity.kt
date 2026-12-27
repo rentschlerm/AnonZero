@@ -25,6 +25,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -73,7 +74,7 @@ class MainActivity : Activity() {
     private fun lp(w: Int = MATCH_PARENT, h: Int = WRAP_CONTENT, weight: Float = 0f, top: Int = 0, start: Int = 0) = LinearLayout.LayoutParams(w, h, weight).apply { topMargin = dp(top); marginStart = dp(start) }
     private fun field(hint: String, send: (String) -> Unit) = EditText(this).apply {
         this.hint = hint; setSingleLine(); setTextColor(ink); setHintTextColor(dim); textSize = 16f; background = round(if (night) soft else 0xFFFFF4F1.toInt(), 16); setPadding(dp(14), dp(10), dp(14), dp(10)); minHeight = dp(46); imeOptions = EditorInfo.IME_ACTION_SEND
-        setOnEditorActionListener { _, _, _ -> val t = text.toString().trim(); if (t.isNotEmpty()) { text.clear(); send(t) }; true }
+        setOnEditorActionListener { _, _, _ -> val t = text.toString().trim(); if (t.isNotEmpty()) { text.clear(); hideKeys(); send(t) }; true }
     }
     private fun withSend(e: EditText, label: String): View = row().apply { addView(e, lp(0, weight = 1f)); addView(button(label, hot, 0xFF2B0D07.toInt()) { e.onEditorAction(EditorInfo.IME_ACTION_SEND) }, lp(WRAP_CONTENT, start = 8)) }
 
@@ -103,8 +104,9 @@ class MainActivity : Activity() {
         else if (g.any { it != PackageManager.PERMISSION_GRANTED } && p.none { shouldShowRequestPermissionRationale(it) }) startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         drawSetup()
     }
+    private fun hideKeys() { currentFocus?.let { getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it.windowToken, 0); it.clearFocus() } }
     private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
-    private fun show(i: Int) { page = i; pages.forEachIndexed { n, v -> v.visibility = if (n == i) View.VISIBLE else View.GONE }; tabs.forEachIndexed { n, t -> t.background = round(if (n == i) bg else 0) }; listKey = null; if (i != 2) endTraining(); draw(); if (i == 2) drawSetup() }
+    private fun show(i: Int) { hideKeys(); page = i; pages.forEachIndexed { n, v -> v.visibility = if (n == i) View.VISIBLE else View.GONE }; tabs.forEachIndexed { n, t -> t.background = round(if (n == i) bg else 0) }; listKey = null; if (i != 2) endTraining(); draw(); if (i == 2) drawSetup() }
 
     private fun tapOrb() {
         if (!granted(Manifest.permission.RECORD_AUDIO)) return requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 8)

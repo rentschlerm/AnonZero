@@ -24,7 +24,7 @@ typ('set an alarm for 6 am');see('Alarm set for')
 sh('am','start','-W','-n',P+'/.MainActivity');typ('clear my groceries');see('Yes, do it');shot('2-confirm');tap('No','Button');time.sleep(2)
 sh('input','keyevent','111');tap('Lists');shot('3-lists');see('Eggs')
 tap('Setup');shot('4-setup');see('Teach my voice')
-tap('Talk','Button');tap('Listening for','Button');time.sleep(6);shot('5-listening');see('wait for the beep')
+tap('Talk','Button');tap('Listening for','Button');time.sleep(6);shot('5-listening');see('Listening for Sofia: on')
 sh('input','keyevent','3');time.sleep(3);s=sh('dumpsys','activity','services',P);ok='isForeground=true' in s;print('PASS' if ok else 'FAIL','keeps listening in background');ok or bad.append('service')
 sh('am','start','-W','-n',P+'/.MainActivity');time.sleep(1);typ('open settings');top=sh('dumpsys','activity','activities');ok='com.android.settings' in ''.join(re.findall(r'(?:topResumedActivity|ResumedActivity).*',top));print('PASS' if ok else 'FAIL','opens another app');ok or bad.append('open')
 from PIL import Image;import io,base64

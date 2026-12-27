@@ -12,13 +12,8 @@ jobs:
       - run: bash tools/fetch_models.sh
       - run: |
           B=https://github.com/k2-fsa/sherpa-onnx/releases/download
-          gh release view kws-models -R k2-fsa/sherpa-onnx --json assets -q '.assets[].name'
-          gh release view speaker-recongition-models -R k2-fsa/sherpa-onnx --json assets -q '.assets[]|.name+" "+(.size|tostring)'
-          for a in $(gh release view kws-models -R k2-fsa/sherpa-onnx --json assets -q '.assets[].name' | grep zh-en | grep -v mobile); do curl -fsSL $B/kws-models/$a | tar xj -C build/m; done
-          mkdir -p build/m/spk; cp app/src/main/assets/voice/speaker.onnx build/m/spk/current.onnx
-          for m in $(gh release view speaker-recongition-models -R k2-fsa/sherpa-onnx --json assets -q '.assets[].name' | grep -E '_en_|sv_en' ); do curl -fsSL -o build/m/spk/$m $B/speaker-recongition-models/$m; done
           for m in vits-piper-en_US-libritts_r-medium vits-piper-es_ES-sharvard-medium; do curl -fsSL $B/tts-models/$m.tar.bz2 | tar xj -C build/m; done
           pip install -q sherpa-onnx==2.0.4 sentencepiece numpy
           python -m venv /tmp/old && /tmp/old/bin/pip install -q 'sherpa-onnx==1.12.26' sentencepiece numpy
-          /tmp/old/bin/python tools/tune2.py gen
-          python tools/tune2.py
+          /tmp/old/bin/python tools/tune3.py gen
+          python tools/tune3.py
