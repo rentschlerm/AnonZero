@@ -15,5 +15,5 @@ jobs:
           for m in vits-piper-en_US-libritts_r-medium vits-piper-es_ES-sharvard-medium; do curl -fsSL $B/tts-models/$m.tar.bz2 | tar xj -C build/m; done
           pip install -q sherpa-onnx==2.0.4 sentencepiece numpy
           python -m venv /tmp/old && /tmp/old/bin/pip install -q 'sherpa-onnx==1.12.26' sentencepiece numpy
-          /tmp/old/bin/python tools/tune3.py gen
-          python tools/tune3.py
+          /tmp/old/bin/python tools/tune4.py gen
+          python tools/tune4.py
