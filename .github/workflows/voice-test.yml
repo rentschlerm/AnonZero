@@ -1,0 +1,16 @@
+name: Voice test
+on:
+  push:
+    paths: ['tools/tune.py', 'tools/fetch_models.sh', '.github/workflows/voice-test.yml']
+  workflow_dispatch:
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/fetch_models.sh
+      - run: |
+          pip install -q sherpa-onnx==2.0.4 sentencepiece numpy
+          for m in vits-piper-en_US-libritts_r-medium vits-piper-es_ES-sharvard-medium; do curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$m.tar.bz2 | tar xj -C build/m; done
+          python tools/tune.py
+      - run: unzip -l app/libs/sherpa-onnx.aar
