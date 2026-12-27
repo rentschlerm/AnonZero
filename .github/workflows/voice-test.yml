@@ -12,5 +12,7 @@ jobs:
       - run: |
           pip install -q sherpa-onnx==2.0.4 sentencepiece numpy
           for m in vits-piper-en_US-libritts_r-medium vits-piper-es_ES-sharvard-medium; do curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$m.tar.bz2 | tar xj -C build/m; done
+          python -m venv /tmp/old && /tmp/old/bin/pip install -q 'sherpa-onnx==1.12.20' sentencepiece numpy
+          /tmp/old/bin/python tools/tune.py gen
           python tools/tune.py
       - run: unzip -l app/libs/sherpa-onnx.aar

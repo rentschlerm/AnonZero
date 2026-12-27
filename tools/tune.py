@@ -3,11 +3,22 @@ import sys,itertools,numpy as np,sherpa_onnx as so,sentencepiece as spm,glob
 A='app/src/main/assets/voice/';sp=spm.SentencePieceProcessor(model_file='build/m/bpe.model')
 rng=np.random.default_rng(0)
 NAMES=['ELENA','SOFIA','CLARA','ISABEL','GABRIELA','MARIA','MIGUEL','GABRIEL','ANTONIO','RAFAEL']
-def tts(d):
-    m=[x for x in glob.glob(d+'/*.onnx')][0]
-    return so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=m,tokens=d+'/tokens.txt',data_dir=d+'/espeak-ng-data'),num_threads=4)))
+import os,pickle
+C='build/m/speech.pkl';cache=pickle.load(open(C,'rb')) if os.path.exists(C) else {};GEN=len(sys.argv)>1
+class Voice:
+    """The newest library has no text front end, so speech is made first with an older one (python tune.py gen)."""
+    def __init__(s,d):s.d=d;s.t=None
+    def generate(s,text,sid=0,speed=1.0):
+        k=(s.d,text,int(sid),round(speed,2))
+        if k not in cache:
+            if not GEN: raise KeyError(k)
+            if s.t is None:
+                m=glob.glob(s.d+'/*.onnx')[0];s.t=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=m,tokens=s.d+'/tokens.txt',data_dir=s.d+'/espeak-ng-data'),num_threads=4)))
+            a=s.t.generate(text,sid=int(sid),speed=speed);cache[k]=(np.array(a.samples,dtype=np.float32),a.sample_rate)
+        return cache[k]
+tts=Voice
 def to16(a):
-    x=np.array(a.samples,dtype=np.float32);n=int(len(x)*16000/a.sample_rate)
+    x,sr=a;n=int(len(x)*16000/sr)
     return np.interp(np.linspace(0,len(x)-1,n),np.arange(len(x)),x).astype(np.float32)
 def pad(x,snr=None):
     x=np.concatenate([np.zeros(12000,np.float32),x*0.5/max(1e-6,abs(x).max()),np.zeros(12000,np.float32)])
@@ -31,14 +42,20 @@ ids=[int(i) for i in rng.choice(900,40,replace=False)]
 say=lambda t,i,sp_=1.0:to16(en.generate(t,sid=i,speed=sp_))
 NEG=["I left the keys in the arena yesterday and we had dinner","Hey, a llama walked past the antenna on the roof","The weather is a lot cooler in the evening so bring a jacket","Hey Lena, hey Helen, hey Alina, are you all coming","She said hello and then they went to the market to buy rice","Hey can you pass me the remote, the game is starting","He explained the whole plan in less than an hour","Hey man how is it going, did you see the message I sent"]
 neg=[pad(say(t,i),25) for t in NEG for i in ids[:8]]
+if GEN:
+    for name in NAMES:
+        [say('Hey '+name.title()+'.',i) for i in ids];[to16(es.generate('Hey '+name.title()+'.',sid=k%2,speed=.8+.1*k)) for k in range(6)]
+        if name=='ELENA':[say(name.title()+'.',i) for i in ids]
+    [say('Hey Elena.',i,q) for i in ids[:25] for q in(.9,1,1.05,1.1,.95,1.03)]
+    pickle.dump(cache,open(C,'wb'));sys.exit()
 print('negatives seconds',sum(len(x) for x in neg)/16000)
 for name in NAMES:
     hey=[say('Hey '+name.title()+'.',i) for i in ids]+[to16(es.generate('Hey '+name.title()+'.',sid=k%2,speed=.8+.1*k)) for k in range(6)]
-    bare=[say(name.title()+'.',i) for i in ids]
+    bare=[say(name.title()+'.',i) for i in ids] if name=='ELENA' else []
     for score,thr,b in ([(1.5,.25,0),(2,.15,.35),(3,.1,.25)] if name=='ELENA' else [(2,.15,0)]):
         k=mk(name,score,thr,b)
         r=lambda xs,snr:np.mean([bool(spot(k,pad(x,snr))) for x in xs])
-        print(name,sp.encode('HEY '+name,out_type=str),score,thr,b,'hey clean %.2f'%r(hey[:40],None),'spanish accent %.2f'%r(hey[40:],None),'noise10dB %.2f'%r(hey[:40],10),'bare %.2f'%r(bare,None),'false',sum(len(spot(k,x)) for x in neg),flush=True)
+        print(name,sp.encode('HEY '+name,out_type=str),score,thr,b,'hey clean %.2f'%r(hey[:40],None),'spanish accent %.2f'%r(hey[40:],None),'noise10dB %.2f'%r(hey[:40],10),'bare %.2f'%(r(bare,None) if bare else -1),'false',sum(len(spot(k,x)) for x in neg),flush=True)
 ex=so.SpeakerEmbeddingExtractor(so.SpeakerEmbeddingExtractorConfig(model=A+'speaker.onnx',num_threads=4))
 k=mk('ELENA',2,.15,0)
 def emb(x):
