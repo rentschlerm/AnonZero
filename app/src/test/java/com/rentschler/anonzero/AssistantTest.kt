@@ -39,7 +39,7 @@ class AssistantTest {
     private fun adds(l: String, want: List<String>, t: String) { store.l.clear(); val r = say(t); assertEquals("$t -> $r", want, items(l)) }
 
     @Test fun groceries() {
-        adds("groceries", listOf("Eggs", "Rice"), "Hey Elena, can you help me add eggs and rice to groceries")
+        adds("groceries", listOf("Eggs", "Rice"), "Hey Sofia, can you help me add eggs and rice to groceries")
         adds("groceries", listOf("Milk", "Bread", "Coffee"), "add milk, bread and coffee to my grocery list please")
         adds("groceries", listOf("Itlog", "Bigas"), "pakidagdag ang itlog at bigas sa grocery")
         adds("groceries", listOf("Gatas"), "i-add mo ang gatas sa groceries")

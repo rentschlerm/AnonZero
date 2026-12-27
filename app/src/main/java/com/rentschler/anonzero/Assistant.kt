@@ -42,7 +42,7 @@ data class Reply(val say: String, val listen: Boolean = false)
 
 /** Turns words into actions and holds one open question at a time. */
 class Assistant(private val phone: Phone, private val lists: Lists, private val clock: () -> LocalDateTime = { LocalDateTime.now() }) {
-    var name = "Elena"
+    var name = "Sofia"
     val parser = Parser(clock)
 
     private sealed class Open {

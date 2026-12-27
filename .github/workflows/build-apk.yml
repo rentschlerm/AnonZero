@@ -1,0 +1,53 @@
+name: Build APK
+on:
+  push:
+    branches: [main, android-app]
+    paths-ignore: ['web/**', 'README.md', 'tools/*.py', '.github/workflows/voice-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - uses: actions/cache@v4
+        with:
+          path: build/m
+          key: models-${{ hashFiles('tools/fetch_models.sh') }}
+      - run: bash tools/fetch_models.sh
+      - name: Make test speech
+        run: |
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium.tar.bz2 | tar xj -C /tmp
+          pip install -q 'sherpa-onnx==1.12.26' numpy && python tools/test_speech.py /tmp/vits-piper-en_US-libritts_r-medium app/src/androidTest/assets
+      - name: Test and build
+        run: gradle testReleaseUnitTest assembleRelease assembleDebug assembleDebugAndroidTest --no-daemon -PversionCode=$((100 + ${{ github.run_number }}))
+      - run: cp app/build/outputs/apk/release/app-release.apk sofia.apk && ls -la sofia.apk
+      - name: Test on an Android phone emulator
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash tools/device_test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: device-test, path: shots, if-no-files-found: ignore }
+      - name: Publish to the "latest" release (direct download link)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Sofia (latest build)
+          make_latest: true
+          files: sofia.apk
+          body: |
+            Direct download: https://github.com/${{ github.repository }}/releases/latest/download/sofia.apk
+            Build ${{ github.run_number }} from commit ${{ github.sha }}.

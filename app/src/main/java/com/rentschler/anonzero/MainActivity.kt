@@ -165,11 +165,14 @@ class MainActivity : Activity() {
 
         setup.addView(head("Your voice"))
         val got = samples
-        setup.addView(note(when { got != null -> trainNote; s.voice.isEmpty() -> "Anyone can wake ${s.name} now. Teach your voice in a quiet spot so other people are mostly ignored. It isn't a security lock."; else -> "${s.name} knows your voice." + if (WakeService.lastScore >= 0) " Last match: ${(WakeService.lastScore * 100).toInt()}, needs ${(Wake.MATCH * 100).toInt()}." else "" }))
+        setup.addView(note(when { got != null -> trainNote; s.voice.isEmpty() -> "Anyone can wake ${s.name} now. Teach your voice in a quiet spot so other people are mostly ignored. It isn't a security lock."; else -> "${s.name} knows your voice." + if (WakeService.lastScore >= 0) " Last match: ${(WakeService.lastScore * 100).toInt()}, needs ${(s.strict * 100).toInt()}." else "" }))
         setup.addView(row().apply {
             if (got != null) addView(button("Cancel") { endTraining(); drawSetup() }) else { addView(button(if (s.voice.isEmpty()) "Teach my voice" else "Teach again", hot, 0xFF2B0D07.toInt()) { train() }); if (s.voice.isNotEmpty()) addView(button("Forget my voice") { s.voice = emptyList(); drawSetup() }, lp(WRAP_CONTENT, start = 8)) } }, lp(top = 10))
 
         fun pick(t: String, names: List<String>, now: Int, set: (Int) -> Unit) = AlertDialog.Builder(this).setTitle(t).setSingleChoiceItems(names.toTypedArray(), now) { d, i -> d.dismiss(); if (i != now) set(i); draw(); drawSetup() }.show()
+        val levels = listOf(0.50f to "Relaxed", 0.58f to "Normal", 0.65f to "Strict")
+        if (s.voice.isNotEmpty()) { setup.addView(note("If I ignore you too often, choose Relaxed. If I answer other people, choose Strict.").apply { layoutParams = lp(top = 14) })
+            setup.addView(row(button("Voice check: " + levels.minByOrNull { abs(it.first - s.strict) }!!.second) { pick("Voice check", levels.map { it.second }, levels.indexOfFirst { abs(it.first - s.strict) < .01f }) { s.strict = levels[it].first } }), lp(top = 8)) }
         setup.addView(head("Name")); setup.addView(note("Say \"Hey ${s.name}\". Changing it means teaching your voice again."))
         setup.addView(row(button(s.name) { pick("Name", Wake.NAMES, Wake.NAMES.indexOf(s.name)) { endTraining(); val on = WakeService.running; if (on) stopService(Intent(this, WakeService::class.java)); s.name = Wake.NAMES[it]; if (on) Core.main.postDelayed({ if (!isDestroyed) startWake() }, 1200) } }), lp(top = 10))
         val langs = listOf("en-PH" to "English", "fil-PH" to "Tagalog or Taglish", "fil-PH#ceb" to "Bisaya (uses the Filipino listener)")

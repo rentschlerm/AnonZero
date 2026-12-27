@@ -3,4 +3,6 @@ build/
 *.iml
 local.properties
 app/libs/
-app/src/main/assets/voice/
+app/src/main/assets/
+app/src/androidTest/assets/
+shots/

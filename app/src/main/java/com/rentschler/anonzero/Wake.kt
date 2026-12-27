@@ -35,8 +35,8 @@ class Wake(assets: AssetManager, name: String) {
 
     companion object {
         const val RATE = 16000
-        const val MATCH = 0.45f
-        val NAMES = listOf("Elena")
+        /** Names that tests showed are heard reliably. See tools/tune2.py. */
+        val NAMES = listOf("Sofia", "Isabel", "Clara")
         private fun unit(v: FloatArray): FloatArray { val n = sqrt(v.fold(0f) { a, x -> a + x * x }).coerceAtLeast(1e-6f); return FloatArray(v.size) { v[it] / n } }
         fun match(v: FloatArray, owner: List<FloatArray>): Float { val c = unit(FloatArray(v.size) { i -> owner.fold(0f) { a, o -> a + o[i] } }); return v.indices.fold(0f) { a, i -> a + v[i] * c[i] } }
     }

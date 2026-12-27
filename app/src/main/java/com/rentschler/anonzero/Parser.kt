@@ -198,7 +198,7 @@ class Parser(private val clock: () -> LocalDateTime = { LocalDateTime.now() }) {
             .filterNot { rx("^(?:this|these|it|ito|ni|kini)$").matches(it) }.map { it.replaceFirstChar(Char::uppercase) }
     }
 
-    fun parse(raw: String, name: String = "Elena"): Cmd {
+    fun parse(raw: String, name: String = "Sofia"): Cmd {
         val t = clean(raw, name)
         fun has(p: String) = rx(p).containsMatchIn(t)
         fun m(p: String) = rx(p).find(t)

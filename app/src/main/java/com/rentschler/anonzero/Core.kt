@@ -32,8 +32,10 @@ class Store(c: Context) : Lists {
     @Synchronized fun addReminder(text: String, at: Long): Rem { val id = p.getInt("nextRem", 1); p.edit().putInt("nextRem", id + 1).apply(); return Rem(id, text, at).also { putRem(reminders() + it) } }
     @Synchronized fun takeReminder(id: Int): Rem? = reminders().find { it.id == id }?.also { putRem(reminders() - it) }
 
-    var name: String get() = p.getString("name", "Elena")!!; set(v) { p.edit().putString("name", v).apply(); voice = emptyList(); Core.assistant.name = v; Core.changed() }
+    var name: String get() = p.getString("name", "Sofia")!!; set(v) { p.edit().putString("name", v).apply(); voice = emptyList(); Core.assistant.name = v; Core.changed() }
     var lang: String get() = p.getString("lang", "en-PH")!!; set(v) { p.edit().putString("lang", v).apply(); Core.changed() }
+    /** How alike a voice must be, 0 to 1. */
+    var strict: Float get() = p.getFloat("strict", 0.58f); set(v) { p.edit().putFloat("strict", v).apply(); Core.changed() }
     /** Wake service should be on. */
     var on: Boolean get() = p.getBoolean("on", false); set(v) { p.edit().putBoolean("on", v).apply(); Core.changed() }
     /** Voice prints from training. Empty means anyone can wake the assistant. */

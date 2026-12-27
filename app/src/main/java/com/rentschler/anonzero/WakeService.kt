@@ -91,7 +91,7 @@ class WakeService : Service() {
                 if (t != null) { Core.main.post { t(v) }; continue }
                 val score = if (owner.isEmpty()) 1f else Wake.match(v, owner)
                 lastScore = score
-                if (score < Wake.MATCH) { Core.changed(); continue }
+                if (score < Core.store.strict) { Core.changed(); continue }
                 close(); Voice.busy = true; Core.main.post { Voice.turn() }
             }
         } catch (e: Throwable) {
