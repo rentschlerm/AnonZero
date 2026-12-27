@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Elena voice assistant</title>
+<title>Sofia voice assistant</title>
 <meta name="claude:search" content="A personal voice assistant you talk to. Tap the large coral circle or call the assistant by name, and it answers aloud, chats, manages a grocery list and to-dos, and adds calendar events after you confirm. Coral and blush phone layout with Talk and Lists views. Also known as a voice chat, talking AI or personal assistant.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap');
@@ -27,7 +27,7 @@ main>section{min-height:0;height:100%}
 main[data-view=talk] #lists,main[data-view=lists] #talk{display:none}
 @media(min-width:860px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}main #lists,main #talk{display:flex!important}.tab{display:none}}
 </style>
-<header><h1 id="title">Elena</h1><button class="tab" id="tTalk" aria-pressed="true">Talk</button><button class="tab" id="tLists" aria-pressed="false">Lists</button><button id="openSet">Settings</button></header>
+<header><h1 id="title">Sofia</h1><button class="tab" id="tTalk" aria-pressed="true">Talk</button><button class="tab" id="tLists" aria-pressed="false">Lists</button><button id="openSet">Settings</button></header>
 <main data-view="talk">
 <style>
 #talk{display:flex;flex-direction:column}
@@ -88,7 +88,7 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 const talk=$('talk'),CAL='Google Calendar';
-let cfg={name:'Elena',lang:'en-PH',voice:'',style:''},sample,tts,mcp,db,base='',items=new Map(),facts=new Map(),acts=new Map(),chat=[],events=new Map(),pending=[],search=false;
+let cfg={name:'Sofia',lang:'en-PH',voice:'',style:''},sample,tts,mcp,db,base='',items=new Map(),facts=new Map(),acts=new Map(),chat=[],events=new Map(),pending=[],search=false;
 let hands=false,awakeUntil=0,busy=false,speaking=false,rec=null,micDead=false,want=false,turn=0,ctrl=null,recStart=0;
 
 /* ---------- storage ---------- */
@@ -286,7 +286,7 @@ const view=v=>{document.querySelector('main').dataset.view=v;$('tTalk').setAttri
 $('tTalk').onclick=()=>view('talk');$('tLists').onclick=()=>view('lists');$('reCal').onclick=loadCal;
 $('openSet').onclick=()=>{$('sName').value=cfg.name;$('sLang').value=cfg.lang;$('sVoice').value=cfg.voice;$('sStyle').value=cfg.style;draw();$('set').showModal()};
 $('sClose').onclick=()=>$('set').close();
-$('sSave').onclick=()=>{cfg={name:$('sName').value.trim().split(/\s+/)[0]||'Elena',lang:$('sLang').value,voice:$('sVoice').value,style:$('sStyle').value.trim()};saveMain('settings',cfg)??saveFail();applyCfg();$('set').close();if(rec)listen()};
+$('sSave').onclick=()=>{cfg={name:$('sName').value.trim().split(/\s+/)[0]||'Sofia',lang:$('sLang').value,voice:$('sVoice').value,style:$('sStyle').value.trim()};saveMain('settings',cfg)??saveFail();applyCfg();$('set').close();if(rec)listen()};
 $('sClear').onclick=()=>{stopAll();for(const p of[...pending])close(p,'Not done');chat=[];saveChat();$('log').replaceChildren();state('idle');$('set').close()};
 
 /* ---------- start ---------- */
