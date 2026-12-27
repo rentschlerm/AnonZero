@@ -10,8 +10,10 @@ def nodes():
         time.sleep(1)
     return [(m[0],m[1],*map(int,m[2:])) for m in re.findall(r'text="([^"]*)".*?class="([^"]*)".*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
 def tap(t,cls=''):
-    for n in nodes():
-        if (t in n[0] and cls in n[1]): sh('input','tap',str((n[2]+n[4])//2),str((n[3]+n[5])//2));time.sleep(1);return True
+    for _ in range(5):
+        for n in nodes():
+            if (t in n[0] and cls in n[1]): sh('input','tap',str((n[2]+n[4])//2),str((n[3]+n[5])//2));time.sleep(1);return True
+        time.sleep(2)
     bad.append('cannot find '+t);return False
 def typ(t): tap('','EditText');sh('input','text',"'"+t.replace(' ','%s')+"'");sh('input','keyevent','66');time.sleep(5)
 def see(t):
