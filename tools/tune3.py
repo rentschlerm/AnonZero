@@ -8,7 +8,7 @@ negs=[]
 def big(): return [pad(say(t,i),25) for t in MORE for i in ids[:24]]
 if GEN: big()
 '''
-src=src.replace("if GEN:",MORE+"if GEN:",1)
+src=src.replace("\nif GEN:",MORE+"\nif GEN:",1)
 exec(src)
 neg=big();print('RES negative minutes',sum(len(x) for x in neg)/16000/60)
 V=SP['SOFIA'];E=V+['SOFIYA','SOFEE A','SO FEE A','SO FEAR','SUFIA']
