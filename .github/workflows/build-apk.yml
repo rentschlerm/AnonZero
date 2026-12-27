@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main, android-app]
-    paths-ignore: ['web/**', 'README.md', 'tools/*.py', '.github/workflows/voice-test.yml']
+    paths-ignore: ['web/**', 'README.md', 'tools/tune*.py', '.github/workflows/voice-test.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
       - name: Make test speech
         run: |
           curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium.tar.bz2 | tar xj -C /tmp
-          pip install -q 'sherpa-onnx==1.12.26' numpy && python tools/test_speech.py /tmp/vits-piper-en_US-libritts_r-medium app/src/androidTest/assets
+          pip install -q 'sherpa-onnx==1.12.26' numpy pillow && python tools/test_speech.py /tmp/vits-piper-en_US-libritts_r-medium app/src/androidTest/assets
       - name: Test and build
         run: gradle testReleaseUnitTest assembleRelease assembleDebug assembleDebugAndroidTest --no-daemon -PversionCode=$((100 + ${{ github.run_number }}))
       - run: cp app/build/outputs/apk/release/app-release.apk sofia.apk && ls -la sofia.apk
